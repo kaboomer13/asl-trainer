@@ -2602,9 +2602,16 @@ Weather,Fire,https://www.youtube.com/embed/Rrh2vCmZs2M?start=467`;
       function nextWord() {
         if (currentWords.length === 0) return;
 
+        const wrapped = currentIndex === currentWords.length - 1;
         currentIndex = (currentIndex + 1) % currentWords.length;
-
         showingHelp = false;
+
+        if (wrapped && !isLearningMode) {
+          pause();
+          showCelebration();
+          return;
+        }
+
         displayCard();
 
         if (isPlaying) {
@@ -2628,16 +2635,26 @@ Weather,Fire,https://www.youtube.com/embed/Rrh2vCmZs2M?start=467`;
 
       function nextWordManual() {
         if (currentWords.length === 0) return;
+        const wrapped = currentIndex === currentWords.length - 1;
         if (showingHelp) {
           // Advance to next word and resume playing
           showingHelp = false;
           unloadVideo();
           currentIndex = (currentIndex + 1) % currentWords.length;
+          if (wrapped && !isLearningMode) {
+            pause();
+            showCelebration();
+            return;
+          }
           resumePlay();
         } else {
           pause();
           currentIndex = (currentIndex + 1) % currentWords.length;
           showingHelp = false;
+          if (wrapped && !isLearningMode) {
+            showCelebration();
+            return;
+          }
           displayCard();
         }
       }
@@ -2982,8 +2999,10 @@ Weather,Fire,https://www.youtube.com/embed/Rrh2vCmZs2M?start=467`;
 
       function showCelebration() {
         const count = currentWords.length;
-        document.getElementById("celebrationSubtitle").textContent =
-          `You've correctly signed all ${count} word${count !== 1 ? "s" : ""} at least once!`;
+        const subtitle = isLearningMode
+          ? `You've correctly signed all ${count} word${count !== 1 ? "s" : ""} at least once!`
+          : `You've gone through all ${count} word${count !== 1 ? "s" : ""} in this set!`;
+        document.getElementById("celebrationSubtitle").textContent = subtitle;
         document.getElementById("celebrationOverlay").classList.add("open");
         launchConfetti();
       }
