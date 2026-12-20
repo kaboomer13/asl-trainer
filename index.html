@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>ASL Trainer</title>
     <style>
       * {
@@ -17,6 +17,8 @@
           Cantarell, sans-serif;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         min-height: 100vh;
+        /* dvh = the height actually visible, with the browser's bars showing */
+        min-height: 100dvh;
         display: flex;
         flex-direction: column;
         padding: 20px;
@@ -728,9 +730,16 @@
       @media (max-width: 760px) {
         body {
           padding: 10px;
+          padding-bottom: calc(10px + env(safe-area-inset-bottom));
         }
         body.learning-active {
-          padding-bottom: 50px;
+          padding-bottom: calc(50px + env(safe-area-inset-bottom));
+        }
+        .bottom-controls {
+          margin-top: 14px;
+        }
+        .stats {
+          margin-top: 10px;
         }
         .header {
           position: static;
