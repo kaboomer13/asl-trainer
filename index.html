@@ -111,7 +111,7 @@
         border-radius: 20px;
         box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
         padding: 60px;
-        min-width: 700px;
+        width: min(700px, 100%);
         min-height: 500px;
         display: flex;
         flex-direction: column;
@@ -127,6 +127,7 @@
       .word {
         font-size: 96px;
         font-weight: bold;
+        overflow-wrap: anywhere;
         color: #333;
         margin-bottom: 10px;
       }
@@ -701,6 +702,103 @@
         margin-top: 2px;
         min-height: 16px;
       }
+      /* ── Learning-mode-only controls ──────────────────────────── */
+      .learning-only {
+        display: none !important;
+      }
+      body.learning-active .learning-only {
+        display: flex !important;
+      }
+      .reveal-prompt {
+        font-size: 22px;
+        color: #666;
+        margin-top: 20px;
+      }
+      .sync-status {
+        font-size: 11px;
+        color: #999;
+        text-align: center;
+      }
+      .user-indicator:empty,
+      .sync-status:empty {
+        display: none;
+      }
+
+      /* ── Phones and narrow windows ───────────────────────────── */
+      @media (max-width: 760px) {
+        body {
+          padding: 10px;
+        }
+        body.learning-active {
+          padding-bottom: 50px;
+        }
+        .header {
+          position: static;
+          margin-bottom: 10px;
+        }
+        .controls {
+          flex-direction: row;
+          flex-wrap: wrap;
+          align-items: flex-end;
+          gap: 8px;
+          padding: 10px;
+        }
+        .control-group {
+          flex: 1 1 130px;
+        }
+        .controls > .btn {
+          flex: 1 1 130px;
+          padding: 10px 12px;
+        }
+        .user-indicator,
+        .sync-status {
+          flex-basis: 100%;
+        }
+        #intervalInput {
+          width: 100%;
+        }
+        .main-container {
+          align-items: flex-start;
+        }
+        .card {
+          padding: 24px 16px;
+          min-height: 300px;
+          border-radius: 14px;
+        }
+        .word {
+          font-size: clamp(36px, 13vw, 72px);
+        }
+        .learning-controls {
+          gap: 10px;
+          margin-top: 20px;
+        }
+        .btn-know,
+        .btn-dont-know,
+        .btn-continue {
+          flex: 1 1 140px;
+          font-size: 16px;
+          padding: 14px 12px;
+        }
+        .unknown-panel {
+          position: static;
+          width: auto;
+          max-height: 170px;
+          margin-top: 12px;
+        }
+        .unknown-panel-list {
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+        .alphabet-bar {
+          justify-content: flex-start;
+          overflow-x: auto;
+          background: rgba(0, 0, 0, 0.15);
+        }
+        .alpha-btn {
+          width: 30px;
+          height: 30px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -717,6 +815,20 @@
           <select id="orderSelect">
             <option value="alpha">A–Z</option>
             <option value="frequency">Most common first</option>
+          </select>
+        </div>
+        <div class="control-group learning-only">
+          <label>Show</label>
+          <select id="reviewSelect">
+            <option value="all">All words</option>
+            <option value="missed">Still learning only</option>
+          </select>
+        </div>
+        <div class="control-group learning-only">
+          <label>Quiz</label>
+          <select id="directionSelect">
+            <option value="forward">Word → sign</option>
+            <option value="reverse">Sign → word</option>
           </select>
         </div>
         <div class="control-group" id="intervalGroup">
@@ -738,6 +850,7 @@
           Learning Mode
         </button>
         <div class="user-indicator" id="userIndicator"></div>
+        <div class="sync-status" id="syncStatus"></div>
       </div>
     </div>
 
@@ -1254,7 +1367,7 @@ Top1000,morning,https://www.youtube.com/embed//iH8N44QMh7c
 Top1000,police,https://www.youtube.com/embed//aPcjl3P94xc
 Top1000,short,https://www.youtube.com/embed//TooM2jWw9CU
 Top1000,stay,https://www.youtube.com/embed//QmbOr-8K_Kw
-Top1000,age,https://www.youtube.com/embed//OdbZkZ0H0q4
+Top1000,age,https://www.youtube.com/embed//AoiE-Hzi0Rs
 Top1000,buy,https://www.youtube.com/embed//wEPDfmy2M8w
 Top1000,deal,https://www.youtube.com/embed//GusZGlITo-4
 Top1000,rather,https://www.youtube.com/embed//a4TE_A8A06Y
@@ -1875,13 +1988,13 @@ General,Don't Want,https://www.youtube.com/embed//CbKDY9CGcJk
 General,Heavy,https://www.youtube.com/embed//p8m9-RMJ-8Y
 General,Holy,https://www.youtube.com/embed/1VNpO-DPYa4?start=271
 General,Kitchen (3),https://www.youtube.com/embed/G6hVRVG74lc?start=65
-General,Look/Appear,
-General,Haven't/Not Yet,
+General,Look/Appear,https://www.youtube.com/embed//JytzcBQp8d4
+General,Haven't/Not Yet,https://www.youtube.com/embed//00H6TCCoIpU
 General,Deaf,https://www.youtube.com/embed//sP4e9vRUCYM
 General,Orange,https://www.youtube.com/embed//Wt4p6qWgR1k
 General,Fat,https://www.youtube.com/embed//tSR-NTrC_JA
 General,Grey,https://www.youtube.com/embed//KYd1QImWeTw
-General,Ocean/Sea,
+General,Ocean/Sea,https://www.youtube.com/embed//puXKd_B3Ggc
 General,Want,https://www.youtube.com/embed//VnsXJs29sXQ
 General,Many,https://www.youtube.com/embed//Ku9SWR4uSUI
 General,Minute(s),https://www.youtube.com/embed/G6hVRVG74lc?start=186
@@ -1892,7 +2005,7 @@ General,Set Your Alarm Clock,https://www.youtube.com/embed/3DLEb7h23jU?start=585
 General,Give,https://www.youtube.com/embed//U5p42-d-buw
 General,Single,https://www.youtube.com/embed/odDE9nzsCw4?start=569
 General,Living Room (2),https://www.youtube.com/embed/G6hVRVG74lc?start=68
-General,Live,
+General,Live,https://www.youtube.com/embed//4LPjUIU4VMg
 General,Finish/Done,https://www.youtube.com/embed/4Ll3OtqAzyw?start=95
 General,Aunt,https://www.youtube.com/embed//_c8v25YlVyY
 General,Dog,https://www.youtube.com/embed//IbpJtH_QssM
@@ -1907,7 +2020,7 @@ General,Don't Understand,https://www.youtube.com/embed/odDE9nzsCw4?start=696
 General,Secret,https://www.youtube.com/embed//L9TfGkTHI-w
 General,Old,https://www.youtube.com/embed//wmJfQSUsnQ8
 General,Slow,https://www.youtube.com/embed/odDE9nzsCw4?start=217
-General,Do/Did,
+General,Do/Did,https://www.youtube.com/embed//D__fueHfB0E
 General,No,https://www.youtube.com/embed//QJXKaOSyl4o
 General,Write,https://www.youtube.com/embed//rqBe62cqd6w
 General,To Go Out,https://www.youtube.com/embed/3DLEb7h23jU?start=291
@@ -1916,12 +2029,12 @@ General,Purple,https://www.youtube.com/embed//zgdzYtHB6jg
 General,Help,https://www.youtube.com/embed/4Ll3OtqAzyw?start=128
 General,Cheese,https://www.youtube.com/embed//_s96-SeiXfo
 General,Night,https://www.youtube.com/embed//hDcREO5I4Ps
-General,Nice,
+General,Nice,https://www.youtube.com/embed//2PeTh4Ym048
 General,Don't Like,https://www.youtube.com/embed/odDE9nzsCw4?start=473
 General,New,https://www.youtube.com/embed//cftJMIT87TQ
 General,Know,https://www.youtube.com/embed//Ht2B0VzHFwQ
 General,Book,https://www.youtube.com/embed//Kwvw-K6GYW8
-General,Great,
+General,Great,https://www.youtube.com/embed//X67gLEcynIM
 General,Need,https://www.youtube.com/embed//7py1g9DyMcI
 General,Blue,https://www.youtube.com/embed//t2T1_LMVTp8
 General,Don't Know,https://www.youtube.com/embed//MGiLPwMUquI
@@ -1931,16 +2044,16 @@ General,Have,https://www.youtube.com/embed//Tg44F2vYVY4
 General,Forget,https://www.youtube.com/embed//N18WPFcphhs
 General,Children,https://www.youtube.com/embed//4xwu8BWdfus
 General,Again,https://www.youtube.com/embed//YEz-iyZ0kL0
-General,On,
+General,On,https://www.youtube.com/embed//e8hiRj3xDiw
 General,Hour,https://www.youtube.com/embed//IO0cNQ8OO-4
 General,Hard,https://www.youtube.com/embed//RgGjl2y6dkM
 General,Year,https://www.youtube.com/embed//zTIJAgTai40
 General,Small,https://www.youtube.com/embed//RKnUlZ8bOzs
 General,Yes,https://www.youtube.com/embed//0usayvOXzHo
-General,Everywhere,
+General,Everywhere,https://www.youtube.com/embed//AyftfvPgR_U
 General,Sandwich,https://www.youtube.com/embed//VtHbPT3s6s8
 General,How are You?,https://www.youtube.com/embed//FzBe247cv4w
-General,Pop (Drink),
+General,Pop (Drink),https://www.youtube.com/embed//I3lZvG43Z14
 General,Uncle,https://www.youtube.com/embed//PqtMCA2lu9w
 General,Open,https://www.youtube.com/embed//LEWPXaskrJk
 General,Expensive,https://www.youtube.com/embed//ZdmmD6ZsQrw
@@ -1956,7 +2069,7 @@ General,Yellow,https://www.youtube.com/embed//nK4_8-U-Y9I
 General,If,https://www.youtube.com/embed//M8CXHkOskvo
 General,Teacher,https://www.youtube.com/embed//hJZhwVjk-eo
 General,Mom,https://www.youtube.com/embed//DHl2-NT3mIM
-General,Divorced,
+General,Divorced,https://www.youtube.com/embed//JCTgLJFs4c8
 General,Can,https://www.youtube.com/embed//BVypOVtFnNk
 General,Quiet,https://www.youtube.com/embed//xq2ZodH6gzk
 General,Left,https://www.youtube.com/embed/odDE9nzsCw4?start=520
@@ -1968,13 +2081,13 @@ General,Put On Makeup,https://www.youtube.com/embed/3DLEb7h23jU?start=87
 General,Eat,https://www.youtube.com/embed//OmylSinUxns
 General,Drink,https://www.youtube.com/embed//LqJM7wcUixQ
 General,Holy Spirit,https://www.youtube.com/embed/1VNpO-DPYa4?start=149
-General,Telephone,
+General,Telephone,https://www.youtube.com/embed//fgg7qxjYh_0
 General,Right/Correct,https://www.youtube.com/embed/4Ll3OtqAzyw?start=223
 General,Gymnastics,https://www.youtube.com/embed//eIjsa-MRaoo
 General,Wake Up,https://www.youtube.com/embed/3DLEb7h23jU?start=203
 General,Far,https://www.youtube.com/embed//zVJ7-WuHsow
 General,Study,https://www.youtube.com/embed//MI5yNdCJ7kg
-General,Nothing,
+General,Nothing,https://www.youtube.com/embed//zhCTyufusjs
 General,Get Up,https://www.youtube.com/embed/3DLEb7h23jU?start=212
 General,Go,https://www.youtube.com/embed//G4a8k_C92Oc
 General,Family,https://www.youtube.com/embed/G6hVRVG74lc?start=219
@@ -1985,17 +2098,17 @@ General,Noon,https://www.youtube.com/embed//gEUUQT-arjQ
 General,Why (2),https://www.youtube.com/embed/G6hVRVG74lc?start=145
 General,Paper,https://www.youtube.com/embed//Zg7-DM25KIM
 General,What's Up?,https://www.youtube.com/embed//ODrjhBDS2xs
-General,Also/Too,
-General,Walk (2),
+General,Also/Too,https://www.youtube.com/embed//1N4DfFk01h8
+General,Walk (2),https://www.youtube.com/embed//5iv2XtBzogU
 General,Candy,https://www.youtube.com/embed//EfJ4xLiX5IA
 General,Girlfriend,https://www.youtube.com/embed//4B3VtEF78lM
-General,Take Care,
-General,Future,
+General,Take Care,https://www.youtube.com/embed//GSjbYcneOzE
+General,Future,https://www.youtube.com/embed//RMUZFdu6VtI
 General,Fall Asleep,https://www.youtube.com/embed/3DLEb7h23jU?start=165
-General,Age,
+General,Age,https://www.youtube.com/embed//AoiE-Hzi0Rs
 General,Death/Die/Pass Away,https://www.youtube.com/embed/1VNpO-DPYa4?start=431
-General,Sorry,
-General,Burn Up/Burn Down,
+General,Sorry,https://www.youtube.com/embed//jRHDjxWJma0
+General,Burn Up/Burn Down,https://www.youtube.com/embed//oYYyWuK-V1o
 General,Bathroom/Toilete,https://www.youtube.com/embed/G6hVRVG74lc?start=55
 General,Loud,https://www.youtube.com/embed//oJXUGrQFYGY
 General,Baby,https://www.youtube.com/embed//ljYpx7ee9zg
@@ -2007,26 +2120,26 @@ General,Hamburger,https://www.youtube.com/embed//IIt5fF-D6d0
 General,Month,https://www.youtube.com/embed//YLuGuPS6NU8
 General,Name,https://www.youtube.com/embed//GbeC9TFuSX4
 General,Car,https://www.youtube.com/embed//KnZRyc5aYO0
-General,Meanwhile,
+General,Meanwhile,https://www.youtube.com/embed//cKc_3eZwj00
 General,Come,
-General,Swim,
+General,Swim,https://www.youtube.com/embed//O_61C7CWXBQ
 General,Change Clothes,https://www.youtube.com/embed/3DLEb7h23jU?start=98
 General,Food,https://www.youtube.com/embed/G6hVRVG74lc?start=89
 General,And,https://www.youtube.com/embed//O5wvGmVozmw
 General,Buy,https://www.youtube.com/embed//wEPDfmy2M8w
 General,Pink,https://www.youtube.com/embed//aNilWTBIl0g
 General,Week,https://www.youtube.com/embed/G6hVRVG74lc?start=204
-General,Run,
+General,Run,https://www.youtube.com/embed//jPGs28X_O54
 General,Grandfather,https://www.youtube.com/embed/G6hVRVG74lc?start=223
-General,Very,
+General,Very,https://www.youtube.com/embed//Xs_O-bfF7ik
 General,Dry,https://www.youtube.com/embed//ki6TeQOTo1U
 General,Same Old (the usual),https://www.youtube.com/embed/QYYMBAEs6Vg?start=178
 General,Strong,https://www.youtube.com/embed//RB9VLcVvrWI
-General,Chat,
+General,Chat,https://www.youtube.com/embed//6KdtmP3ymSI
 General,Every Once In a While,https://www.youtube.com/embed/3DLEb7h23jU?start=510
 General,Sentence,https://www.youtube.com/embed//Gm513X-UNwo
-General,Battle,
-General,Friends,
+General,Battle,https://www.youtube.com/embed//7ZtVGhboh1I
+General,Friends,https://www.youtube.com/embed//b1khSeNQxGY
 General,Same,https://www.youtube.com/embed//cnX45VWbjmc
 General,White,https://www.youtube.com/embed//v8h6mw4zGys
 General,Restaurant,https://www.youtube.com/embed//AAA7dpfXuKs
@@ -2052,11 +2165,11 @@ General,Tired,https://www.youtube.com/embed//iZ6EeQqzZl0
 General,So-So,https://www.youtube.com/embed//fhhBx_WQGAo
 General,Please,https://www.youtube.com/embed//rnb9FxPO7is
 General,Like,https://www.youtube.com/embed//8uIg8r1awC4
-General,Ice Cream,
-General,Text,
+General,Ice Cream,https://www.youtube.com/embed//yIOuC_3ORrc
+General,Text,https://www.youtube.com/embed//nrmuwGd7wMA
 General,Spell Again,
 General,Sneak,
-General,Ready,
+General,Ready,https://www.youtube.com/embed//rc7mlqlvOss
 General,Punch,
 General,Class,https://www.youtube.com/embed//zYsmQgZRW0g
 General,Shut a Door,https://www.youtube.com/embed/odDE9nzsCw4?start=495
@@ -2067,16 +2180,16 @@ General,Cat,https://www.youtube.com/embed//ekFrFoJ-x78
 General,Husband,https://www.youtube.com/embed//TYTsqVZU1dk
 General,Bread,https://www.youtube.com/embed//ZL0F8bLp8HY
 General,Fast,https://www.youtube.com/embed//Zkp9QaiusDA
-General,Hungry,
+General,Hungry,https://www.youtube.com/embed//8ZOUoDZkAoQ
 General,Few,https://www.youtube.com/embed//SduOhUwKYSc
 General,Niece,https://www.youtube.com/embed//NOv6lpXTnyo
 General,Milk,https://www.youtube.com/embed//PRtOyut96Ps
 General,Day,https://www.youtube.com/embed//6Ag2Q2J9DAU
-General,Bus,
+General,Bus,https://www.youtube.com/embed//tka97Bmam3M
 General,Green,https://www.youtube.com/embed//WrkXE5l6udM
 General,Comb Hair,https://www.youtube.com/embed//HDoI8JaRSYQ
 General,Empty,https://www.youtube.com/embed/odDE9nzsCw4?start=276
-General,Oh, I See,
+General,Oh I See,https://www.youtube.com/embed//zi9T8_Xm2v0
 General,Island,https://www.youtube.com/embed//zzJli42yUxc
 Numbers,1-20,https://www.youtube.com/embed/Y4stD_ypaAI?start=90
 Numbers,30,https://www.youtube.com/embed//9jxIZI3FnMw
@@ -2409,6 +2522,7 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
         allWords = newWords;
         currentIndex = 0;
         updateOrderControl();
+        if (isLearningMode) loadLearningCounts();
         populateCategories();
         filterWords();
         updateStats();
@@ -2487,11 +2601,17 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
           );
         }
 
+        let pool = deduped;
+        if (isLearningMode && reviewFilter === "missed") {
+          pool = pool.filter((w) => learningMissed.has(w.word.toLowerCase()));
+        }
+        if (isLearningMode && learningDirection === "reverse") {
+          pool = pool.filter((w) => w.video_url);
+        }
+
         // Normal mode shuffles, except "Most common first", which keeps the order.
         currentWords =
-          isLearningMode || isFrequencyOrder()
-            ? deduped
-            : shuffleArray(deduped);
+          isLearningMode || isFrequencyOrder() ? pool : shuffleArray(pool);
         // In learning mode, find the first word that passes the probability check
         // by treating the "previous" index as the last slot so the search starts at 0.
         currentIndex =
@@ -2499,6 +2619,7 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
             ? getNextLearningIndex(currentWords.length - 1)
             : 0;
         showingHelp = false;
+        revealed = false;
         learningPreviewIndex = null;
         displayCard();
         updateStats();
@@ -2512,9 +2633,13 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
         const helpBtn = document.getElementById("helpBtn");
 
         if (currentWords.length === 0) {
-          content.innerHTML =
-            '<div class="empty-state">No words available</div>';
+          const msg =
+            isLearningMode && reviewFilter === "missed"
+              ? "Nothing to review. Words you mark ❌ will show up here until you learn them."
+              : "No words available";
+          content.innerHTML = `<div class="empty-state">${msg}</div>`;
           videoPlayer.style.display = "none";
+          document.getElementById("asl_player").src = "";
           header.style.display = "flex";
           helpBtn.disabled = true;
           return;
@@ -2532,20 +2657,7 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
         if (showingHelp && word.video_url) {
           header.style.display = "none";
           videoPlayer.style.display = "block";
-          // Clean up double slashes but keep them if that's what LifePrint uses
-          let videoUrl = word.video_url;
-          // Use autoplay with mute - browsers block autoplay with sound
-          if (!videoUrl.includes("?")) {
-            videoUrl += "?autoplay=1&mute=1&rel=0";
-          } else if (!videoUrl.includes("autoplay")) {
-            videoUrl += "&autoplay=1&mute=1";
-          }
-          console.log("Loading video URL:", videoUrl);
-          console.log(
-            "Video player element:",
-            document.getElementById("videoPlayer"),
-          );
-          console.log("IFrame element:", document.getElementById("asl_player"));
+          const videoUrl = buildVideoUrl(word.video_url);
 
           const iframe = document.getElementById("asl_player");
           iframe.src = videoUrl;
@@ -2565,6 +2677,29 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
             <div class="no-video">No Video Defined</div>
             ${isLearningMode ? `<div class="learning-controls"><button class="btn btn-continue" onclick="learningContinue()">${learningPreviewIndex !== null ? "← Return to lesson" : "Continue ➡️"}</button></div>` : ""}
           `;
+        } else if (isLearningMode && learningDirection === "reverse") {
+          // Sign → word: show the video, hide the word until revealed.
+          header.style.display = "flex";
+          videoPlayer.style.display = "block";
+          const iframe = document.getElementById("asl_player");
+          const videoUrl = buildVideoUrl(word.video_url);
+          if (iframe.getAttribute("src") !== videoUrl) iframe.src = videoUrl;
+          const count = getLearningCount(word.word);
+          content.innerHTML = revealed
+            ? `
+                      <div class="word" style="margin-top: 20px;">${escapeHtml(word.word)}</div>
+                      <div class="category-badge">${escapeHtml(word.category)}</div>
+                      <div class="learning-badge">Did you know it?</div>
+                      <div class="learning-controls">
+                        <button class="btn btn-know" onclick="iKnowThis()">✅ I knew it</button>
+                        <button class="btn btn-dont-know" onclick="iDontKnowThis()">❌ I didn't</button>
+                      </div>`
+            : `
+                      <div class="reveal-prompt">What's this sign?</div>
+                      <div class="learning-badge">${count === null ? "First time seeing this" : count === 0 ? "Keep practicing" : `Familiarity score: ${count}`}</div>
+                      <div class="learning-controls">
+                        <button class="btn btn-continue" onclick="revealAnswer()">👀 Show answer</button>
+                      </div>`;
         } else {
           header.style.display = "flex";
           videoPlayer.style.display = "none";
@@ -2587,6 +2722,13 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
                   `;
           }
         }
+      }
+
+      // Browsers block autoplay with sound, so videos autoplay muted.
+      function buildVideoUrl(url) {
+        if (!url.includes("?")) return url + "?autoplay=1&mute=1&rel=0";
+        if (!url.includes("autoplay")) return url + "&autoplay=1&mute=1";
+        return url;
       }
 
       function extractYouTubeId(url) {
@@ -2773,11 +2915,29 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
             }).length;
             const pct = Math.round((learnedCount / allWords.length) * 100);
             text += ` | ${pct}% learned`;
+            if (activeList === "top1000") text += frequencyProgressText();
           }
           stats.textContent = text;
         } else {
           stats.textContent = "";
         }
+      }
+
+      // Progress through the Top 1000 in frequency order, e.g.
+      // "Most common 100: 37/100 learned". allWords is stored most common first.
+      function frequencyProgressText() {
+        const isLearned = (w) => {
+          const c = getLearningCount(w.word);
+          return c !== null && c >= 4;
+        };
+        for (const n of [50, 100, 200, 300, 500, 750, allWords.length]) {
+          const top = allWords.slice(0, n);
+          const learned = top.filter(isLearned).length;
+          if (learned < top.length) {
+            return ` | Most common ${top.length}: ${learned}/${top.length} learned`;
+          }
+        }
+        return " | All words learned! 🎉";
       }
 
       // ── Learning Mode ──────────────────────────────────────────────────────────
@@ -2787,6 +2947,12 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
       let currentLearningUser = null;
       let sessionUnknownWords = [];
       let learningPreviewIndex = null; // saved index while previewing a missed word
+      let learningMissed = new Set(); // words marked ❌ and not yet learned
+      let learningUpdatedAt = 0; // when this progress last changed (for syncing)
+      let reviewFilter = "all"; // "all" or "missed"
+      let learningDirection =
+        localStorage.getItem("learningDirection") || "forward"; // or "reverse"
+      let revealed = false; // Sign → word: has the answer been shown?
 
       // ── User management ────────────────────────────────────────────────────────
 
@@ -2817,6 +2983,7 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
         }
         modalSelectedUser = currentLearningUser;
         renderUserList();
+        syncLearners();
         document.getElementById("newUserInput").value = "";
         document.getElementById("learningModal").classList.add("open");
         updateStartButton();
@@ -2881,6 +3048,7 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
         if (!users.includes(name)) {
           users.push(name);
           saveUsers(users);
+          api("/api/learners", { method: "POST", body: { name } });
         }
         input.value = "";
         modalSelectedUser = name;
@@ -2893,6 +3061,9 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
           return;
         const users = loadUsers().filter((u) => u !== name);
         saveUsers(users);
+        api(`/api/learners?name=${encodeURIComponent(name)}`, {
+          method: "DELETE",
+        });
         if (modalSelectedUser === name) {
           modalSelectedUser = null;
           updateStartButton();
@@ -2915,26 +3086,47 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
         enterLearningMode(username);
       }
 
+      // Progress is kept separately per list and per quiz direction.
+      function getProgressKey() {
+        return activeList + (learningDirection === "reverse" ? "_reverse" : "");
+      }
+
       function getLearningStorageKey() {
-        return `asl_learning_counts_${currentLearningUser || "guest"}_${activeList}`;
+        const key = `asl_learning_counts_${currentLearningUser || "guest"}_${activeList}`;
+        return learningDirection === "reverse" ? key + "_reverse" : key;
       }
 
       function loadLearningCounts() {
+        if (pushTimer) pushProgress(); // save pending changes to the old progress first
         try {
-          const stored = localStorage.getItem(getLearningStorageKey());
+          const base = getLearningStorageKey();
+          const stored = localStorage.getItem(base);
           learningModeCounts = stored ? JSON.parse(stored) : {};
+          learningMissed = new Set(
+            JSON.parse(localStorage.getItem(base + "_missed") || "[]"),
+          );
+          learningUpdatedAt = Number(localStorage.getItem(base + "_updated")) || 0;
         } catch (e) {
           learningModeCounts = {};
+          learningMissed = new Set();
+          learningUpdatedAt = 0;
         }
+        syncPull();
+      }
+
+      function writeLocalProgress() {
+        try {
+          const base = getLearningStorageKey();
+          localStorage.setItem(base, JSON.stringify(learningModeCounts));
+          localStorage.setItem(base + "_missed", JSON.stringify([...learningMissed]));
+          localStorage.setItem(base + "_updated", String(learningUpdatedAt));
+        } catch (e) {}
       }
 
       function saveLearningCounts() {
-        try {
-          localStorage.setItem(
-            getLearningStorageKey(),
-            JSON.stringify(learningModeCounts),
-          );
-        } catch (e) {}
+        learningUpdatedAt = Date.now();
+        writeLocalProgress();
+        schedulePush();
       }
 
       function getLearningCount(word) {
@@ -2943,7 +3135,9 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
       }
 
       function setLearningCount(word, count) {
-        learningModeCounts[word.toLowerCase()] = Math.max(0, count);
+        const key = word.toLowerCase();
+        learningModeCounts[key] = Math.max(0, count);
+        if (count >= 4) learningMissed.delete(key);
         saveLearningCounts();
         updateStats();
       }
@@ -2995,6 +3189,7 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
       }
 
       function exitLearningMode() {
+        if (pushTimer) pushProgress();
         isLearningMode = false;
         learningPreviewIndex = null;
         currentLearningUser = null;
@@ -3003,6 +3198,7 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
         btn.textContent = "Learning Mode";
         btn.classList.remove("active");
         document.getElementById("userIndicator").textContent = "";
+        setSyncStatus("");
         document.querySelector(".bottom-controls").style.display = "flex";
         document.getElementById("intervalGroup").style.display = "flex";
         document.getElementById("unknownPanel").classList.remove("visible");
@@ -3020,9 +3216,19 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
       function iDontKnowThis() {
         const word = currentWords[currentIndex];
         const count = getLearningCount(word.word);
+        learningMissed.add(word.word.toLowerCase());
         setLearningCount(word.word, count === 1 ? 0 : 1);
         addToUnknownPanel(word.word);
+        if (learningDirection === "reverse") {
+          advanceLearningWord(); // the video was already shown
+          return;
+        }
         showingHelp = true;
+        displayCard();
+      }
+
+      function revealAnswer() {
+        revealed = true;
         displayCard();
       }
 
@@ -3031,6 +3237,7 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
           currentIndex = learningPreviewIndex;
           learningPreviewIndex = null;
           showingHelp = false;
+          revealed = false;
           unloadVideo();
           displayCard();
         } else {
@@ -3044,6 +3251,7 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
         const wrapped = newIndex < fromIndex;
         currentIndex = newIndex;
         showingHelp = false;
+        revealed = false;
         unloadVideo();
         if (wrapped && allWordsSeenInCategory()) {
           showCelebration();
@@ -3141,6 +3349,7 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
         if (idx === -1) return;
         currentIndex = idx;
         showingHelp = false;
+        revealed = false;
         learningPreviewIndex = null;
         unloadVideo();
         displayCard();
@@ -3150,8 +3359,13 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
         if (learningPreviewIndex === null) {
           learningPreviewIndex = currentIndex;
         }
-        const idx = currentWords.findIndex((w) => w.word === wordText);
-        if (idx === -1) return;
+        let idx = currentWords.findIndex((w) => w.word === wordText);
+        if (idx === -1) {
+          const w = allWords.find((x) => x.word === wordText);
+          if (!w) return;
+          currentWords.push(w);
+          idx = currentWords.length - 1;
+        }
         currentIndex = idx;
         showingHelp = true;
         displayCard();
@@ -3227,6 +3441,140 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
       document
         .getElementById("orderSelect")
         .addEventListener("change", changeOrder);
+      document.getElementById("reviewSelect").addEventListener("change", (e) => {
+        reviewFilter = e.target.value;
+        filterWords();
+      });
+      const directionSelect = document.getElementById("directionSelect");
+      directionSelect.value = learningDirection;
+      directionSelect.addEventListener("change", (e) => {
+        learningDirection = e.target.value;
+        localStorage.setItem("learningDirection", learningDirection);
+        sessionUnknownWords = [];
+        renderUnknownPanel();
+        loadLearningCounts();
+        filterWords();
+      });
+
+      // ── Syncing progress across devices ────────────────────────────────────────
+      // When served from Cloudflare, progress is also stored on the server
+      // (functions/api/). Opened as a local file, it stays in this browser only.
+      const SYNC_ENABLED = location.protocol.startsWith("http");
+      let pushTimer = null;
+
+      function setSyncStatus(text) {
+        document.getElementById("syncStatus").textContent = text;
+      }
+
+      async function api(path, { method = "GET", body, keepalive } = {}) {
+        if (!SYNC_ENABLED) return null;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        try {
+          const res = await fetch(path, {
+            method,
+            keepalive,
+            signal: controller.signal,
+            headers: body ? { "Content-Type": "application/json" } : undefined,
+            body: body ? JSON.stringify(body) : undefined,
+          });
+          if (!res.ok) return null;
+          return await res.json();
+        } catch (e) {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      // Fetch this learner's progress; whichever copy changed last wins.
+      async function syncPull() {
+        if (!SYNC_ENABLED || !currentLearningUser) return;
+        const learner = currentLearningUser;
+        const key = getProgressKey();
+        setSyncStatus("☁️ Syncing…");
+        const remote = await api(
+          `/api/progress?learner=${encodeURIComponent(learner)}&key=${encodeURIComponent(key)}`,
+        );
+        // Ignore the answer if the learner, list or direction changed meanwhile.
+        if (learner !== currentLearningUser || key !== getProgressKey()) return;
+        if (!remote) {
+          setSyncStatus("⚠️ Offline: progress saved on this device only");
+          return;
+        }
+        if (remote.updatedAt > learningUpdatedAt) {
+          learningModeCounts = remote.counts || {};
+          learningMissed = new Set(remote.missed || []);
+          learningUpdatedAt = remote.updatedAt;
+          writeLocalProgress();
+          if (reviewFilter === "missed") filterWords();
+          else {
+            displayCard();
+            updateStats();
+          }
+          setSyncStatus("☁️ Synced");
+        } else if (
+          learningUpdatedAt > remote.updatedAt ||
+          (remote.updatedAt === 0 && Object.keys(learningModeCounts).length)
+        ) {
+          if (!learningUpdatedAt) learningUpdatedAt = Date.now();
+          await pushProgress();
+        } else {
+          setSyncStatus("☁️ Synced");
+        }
+      }
+
+      function schedulePush() {
+        if (!SYNC_ENABLED) return;
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(pushProgress, 1500);
+      }
+
+      async function pushProgress(keepalive = false) {
+        clearTimeout(pushTimer);
+        pushTimer = null;
+        if (!SYNC_ENABLED || !currentLearningUser) return;
+        const res = await api("/api/progress", {
+          method: "PUT",
+          keepalive,
+          body: {
+            learner: currentLearningUser,
+            key: getProgressKey(),
+            counts: learningModeCounts,
+            missed: [...learningMissed],
+            updatedAt: learningUpdatedAt,
+          },
+        });
+        setSyncStatus(
+          res ? "☁️ Synced" : "⚠️ Offline: progress saved on this device only",
+        );
+      }
+
+      // Send any unsaved progress before the page closes.
+      window.addEventListener("pagehide", () => {
+        if (pushTimer) pushProgress(true);
+      });
+
+      // Merge learners saved on the server into this device's list. Learners
+      // created before syncing existed are uploaded once.
+      async function syncLearners() {
+        const remote = await api("/api/learners");
+        if (!remote) return;
+        const local = loadUsers();
+        if (!localStorage.getItem("asl_learners_uploaded")) {
+          for (const name of local) {
+            if (!remote.learners.includes(name)) {
+              await api("/api/learners", { method: "POST", body: { name } });
+            }
+          }
+          localStorage.setItem("asl_learners_uploaded", "1");
+        }
+        const merged = [...new Set([...local, ...remote.learners])];
+        if (merged.length !== local.length) {
+          saveUsers(merged);
+          renderUserList();
+        }
+      }
     </script>
   </body>
 </html>
