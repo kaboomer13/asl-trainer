@@ -1,6 +1,8 @@
 # Working on this repo
 
 - Make changes directly on `master` and push to `master`. Do not create feature branches.
+- The Cloudflare Pages project `asl-trainer` is connected to this repo: every push to
+  `master` deploys to https://asl-trainer.pages.dev automatically. No build step.
 
 # Layout
 
