@@ -2490,8 +2490,88 @@ Bible Verses,believe,https://www.youtube.com/embed//XVEPT0LvK7Y
 Bible Verses,will,https://www.youtube.com/embed//6YSr9tEaaTU
 Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
         DEFAULT_CSV_REF = DEFAULT_CSV_INLINE;
-        loadCSV(DEFAULT_CSV_INLINE, "default");
+        restoreState();
       });
+
+      // ── Remembering where you left off ─────────────────────────────────────────
+      // The list, category, learner and current word are saved whenever a card is
+      // shown, and restored when the page is opened again.
+      const STATE_KEY = "asl_trainer_state";
+      let restoring = false;
+
+      function saveState() {
+        if (restoring) return;
+        const index =
+          learningPreviewIndex !== null ? learningPreviewIndex : currentIndex;
+        const word = currentWords[index];
+        const state = {
+          list: activeList,
+          category: document.getElementById("categorySelect").value,
+          learner: isLearningMode ? currentLearningUser : null,
+          reviewFilter,
+          word: word ? word.word : null,
+          // Normal mode shuffles; keep the shuffled order so "next" stays the same.
+          sequence:
+            !isLearningMode && !isFrequencyOrder()
+              ? currentWords.map((w) => w.word)
+              : null,
+        };
+        try {
+          localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function restoreState() {
+        let state = null;
+        try {
+          state = JSON.parse(localStorage.getItem(STATE_KEY));
+        } catch (e) {}
+        if (!state) {
+          loadCSV(DEFAULT_CSV_REF, "default");
+          return;
+        }
+        restoring = true;
+        try {
+          if (state.list === "top1000") loadCSV(TOP1000_CSV, "top1000");
+          else loadCSV(DEFAULT_CSV_REF, "default");
+
+          const categorySelect = document.getElementById("categorySelect");
+          if ([...categorySelect.options].some((o) => o.value === state.category)) {
+            categorySelect.value = state.category;
+          }
+          if (state.reviewFilter === "missed") {
+            reviewFilter = "missed";
+            document.getElementById("reviewSelect").value = "missed";
+          }
+
+          if (state.learner && loadUsers().includes(state.learner)) {
+            enterLearningMode(state.learner); // also re-filters the words
+          } else {
+            reviewFilter = "all";
+            document.getElementById("reviewSelect").value = "all";
+            filterWords();
+          }
+
+          // Put the shuffled words back in the saved order.
+          if (state.sequence && !isLearningMode && !isFrequencyOrder()) {
+            const position = new Map(state.sequence.map((w, i) => [w, i]));
+            currentWords.sort(
+              (a, b) =>
+                (position.has(a.word) ? position.get(a.word) : Infinity) -
+                (position.has(b.word) ? position.get(b.word) : Infinity),
+            );
+          }
+
+          const idx = currentWords.findIndex((w) => w.word === state.word);
+          if (idx !== -1) currentIndex = idx;
+          showingHelp = false;
+          revealed = false;
+          displayCard();
+        } finally {
+          restoring = false;
+        }
+        saveState();
+      }
 
       let activeList = "default";
       let DEFAULT_CSV_REF = "";
@@ -2637,6 +2717,7 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
       }
 
       function displayCard() {
+        saveState();
         const content = document.getElementById("cardContent");
         const videoPlayer = document.getElementById("videoPlayer");
         const header = document.querySelector(".header");
@@ -3562,6 +3643,7 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
 
       // Send any unsaved progress before the page closes.
       window.addEventListener("pagehide", () => {
+        saveState();
         if (pushTimer) pushProgress(true);
       });
 
