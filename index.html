@@ -721,7 +721,14 @@
         color: #999;
         text-align: center;
       }
+      .learned-total {
+        font-size: 13px;
+        font-weight: 700;
+        color: #28a745;
+        text-align: center;
+      }
       .user-indicator:empty,
+      .learned-total:empty,
       .sync-status:empty {
         display: none;
       }
@@ -760,6 +767,7 @@
           padding: 10px 12px;
         }
         .user-indicator,
+        .learned-total,
         .sync-status {
           flex-basis: 100%;
         }
@@ -859,6 +867,7 @@
           Learning Mode
         </button>
         <div class="user-indicator" id="userIndicator"></div>
+        <div class="learned-total" id="learnedTotal"></div>
         <div class="sync-status" id="syncStatus"></div>
       </div>
     </div>
@@ -2996,6 +3005,7 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
       }
 
       function updateStats() {
+        updateLearnedTotal();
         const stats = document.getElementById("stats");
         if (allWords.length > 0) {
           let text = `Total words: ${allWords.length} | Current set: ${currentWords.length}`;
@@ -3012,6 +3022,76 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
         } else {
           stats.textContent = "";
         }
+      }
+
+      // ── Total words learned ────────────────────────────────────────────────────
+      // A word counts as learned at familiarity 4+ (the same rule as "% learned"),
+      // in either list and either quiz direction. Each word counts once.
+      const ALL_PROGRESS_KEYS = [
+        "default",
+        "default_reverse",
+        "top1000",
+        "top1000_reverse",
+      ];
+
+      function storedCounts(progressKey) {
+        if (progressKey === getProgressKey()) return learningModeCounts;
+        try {
+          return (
+            JSON.parse(
+              localStorage.getItem(
+                `asl_learning_counts_${currentLearningUser}_${progressKey}`,
+              ),
+            ) || {}
+          );
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function countLearnedWords() {
+        const learned = new Set();
+        for (const key of ALL_PROGRESS_KEYS) {
+          for (const [word, count] of Object.entries(storedCounts(key))) {
+            if (count >= 4) learned.add(word);
+          }
+        }
+        return learned.size;
+      }
+
+      function updateLearnedTotal() {
+        const el = document.getElementById("learnedTotal");
+        if (!isLearningMode || !currentLearningUser) {
+          el.textContent = "";
+          return;
+        }
+        const n = countLearnedWords();
+        el.textContent = `🏆 ${n} ASL word${n === 1 ? "" : "s"} learned`;
+      }
+
+      // Fetch this learner's progress for the lists and directions not currently
+      // open, so the total includes what was learned on other devices.
+      async function refreshOtherProgress() {
+        if (!SYNC_ENABLED || !currentLearningUser) return;
+        const learner = currentLearningUser;
+        for (const key of ALL_PROGRESS_KEYS) {
+          if (key === getProgressKey()) continue;
+          const remote = await api(
+            `/api/progress?learner=${encodeURIComponent(learner)}&key=${encodeURIComponent(key)}`,
+          );
+          if (!remote || learner !== currentLearningUser) return;
+          if (key === getProgressKey()) continue; // switched to it meanwhile
+          const base = `asl_learning_counts_${learner}_${key}`;
+          const localUpdated = Number(localStorage.getItem(base + "_updated")) || 0;
+          if (remote.updatedAt > localUpdated) {
+            try {
+              localStorage.setItem(base, JSON.stringify(remote.counts || {}));
+              localStorage.setItem(base + "_missed", JSON.stringify(remote.missed || []));
+              localStorage.setItem(base + "_updated", String(remote.updatedAt));
+            } catch (e) {}
+          }
+        }
+        updateLearnedTotal();
       }
 
       // Progress through the Top 1000 in frequency order, e.g.
@@ -3271,6 +3351,8 @@ Bible Verses,receive,https://www.youtube.com/embed//NGdL4eJFR14`;
         btn.textContent = "Exit Learning Mode";
         btn.classList.add("active");
         document.getElementById("userIndicator").textContent = "👤 " + username;
+        updateLearnedTotal();
+        refreshOtherProgress();
         document.querySelector(".bottom-controls").style.display = "none";
         document.getElementById("intervalGroup").style.display = "none";
         document.getElementById("timerBar").style.display = "none";
